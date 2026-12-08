@@ -45,12 +45,11 @@ function resetReactNavigationContexts() {
   (globalThis as any)[contexts] = new Map<string, React.Context<any>>();
 }
 
-// NOTE(@hassankhan): Keep in sync with `expo-server/src/manifest.ts`
+// NOTE(@hassankhan): Keep in sync with `expo-server/src/manifest.ts`. `expo-server` also sends
+// `loader.key`, because the renderers of older exports read it.
 export type GetStreamingContentOptions = {
   loader?: {
     data?: any;
-    /** Unique key for the route. Derived from the route's contextKey */
-    key: string;
   };
   metadata?: {
     headNodes: ReactNode[];
