@@ -193,6 +193,8 @@ function createResolvedAction({
     ...(shouldPop ? { pop } : undefined),
     name: targetRoute.name,
     params,
+    // Match the same preload before and after resolving its nested state.
+    ...(childTarget && { preloadTarget: childTarget }),
     ...(targetRoute.path !== undefined ? { path: targetRoute.path } : undefined),
   };
   const baseAction = { ...action, payload };
