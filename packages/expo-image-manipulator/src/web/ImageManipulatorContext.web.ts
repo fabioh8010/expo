@@ -1,6 +1,6 @@
 import { CodedError, SharedObject } from 'expo';
 
-import type { ActionCrop, ActionExtent, FlipType } from '../ImageManipulator.types';
+import type { ActionCrop, ActionExtent, ActionResize, FlipType } from '../ImageManipulator.types';
 import ImageManipulatorImageRef from './ImageManipulatorImageRef.web';
 import { crop, extent, flip, resize, rotate } from './actions/index.web';
 import { releaseCanvas } from './utils.web';
@@ -30,7 +30,7 @@ export default class ImageManipulatorContext extends SharedObject {
     this.loader = loader ?? (() => document.createElement('canvas'));
   }
 
-  resize(size: { width: number; height: number }): ImageManipulatorContext {
+  resize(size: ActionResize['resize']): ImageManipulatorContext {
     return this.addTask((canvas) => resize(canvas, size));
   }
 
