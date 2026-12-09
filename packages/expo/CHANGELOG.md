@@ -1,5 +1,14 @@
 # Changelog
 
+## 58.1.3
+
+### Patch Changes
+
+- Updated dependencies. ([#55068](https://github.com/expo/expo/pull/55068), [#54031](https://github.com/expo/expo/pull/54031))
+  - expo-file-system@58.0.18
+  - @expo/metro-config@58.0.27
+  - @expo/cli@58.1.25
+
 ## 58.1.2
 
 ### Patch Changes

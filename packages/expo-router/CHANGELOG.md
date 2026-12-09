@@ -1,5 +1,11 @@
 # Changelog
 
+## 58.0.36
+
+### Patch Changes
+
+- `useLoaderData()` now returns loader data for URLs with percent-encoded or reserved characters. ([#55115](https://github.com/expo/expo/pull/55115) by [@hassankhan](https://github.com/hassankhan))
+
 ## 58.0.35
 
 ### Patch Changes
