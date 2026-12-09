@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, forwardRef, useImperativeHandle } from 'react';
 import { StyleSheet } from 'react-native';
 
-import type VideoPlayer from './VideoPlayer.web';
+import type { VideoPlayer } from './VideoPlayer.types';
+import type VideoPlayerWeb from './VideoPlayer.web';
 import type { VideoViewProps } from './VideoView.types';
 
 type FullscreenChangeListeners = {
@@ -35,13 +36,25 @@ export function isPictureInPictureSupported(): boolean {
   return typeof document === 'object' && typeof document.exitPictureInPicture === 'function';
 }
 
-export const VideoView = forwardRef((props: { player?: VideoPlayer } & VideoViewProps, ref) => {
+export type VideoView = {
+  enterFullscreen(): Promise<void>;
+  exitFullscreen(): Promise<void>;
+  startPictureInPicture(): Promise<void>;
+  stopPictureInPicture(): Promise<void>;
+  nativeRef: React.RefObject<HTMLVideoElement | null>;
+};
+
+type VideoViewWebProps = { player?: VideoPlayer } & VideoViewProps;
+
+export const VideoView = forwardRef<VideoView, VideoViewWebProps>((props, ref) => {
+  // On web, `useVideoPlayer` and `createVideoPlayer` always create a `VideoPlayerWeb`.
+  const player = props.player as VideoPlayerWeb | undefined;
   const videoRef = useRef<null | HTMLVideoElement>(null);
   const mediaNodeRef = useRef<null | MediaElementAudioSourceNode>(null);
   const hasToSetupAudioContext = useRef(false);
   const fullscreenChangeListeners = useRef<null | FullscreenChangeListeners>(null);
   const isWaitingForFirstFrame = useRef(false);
-  const mountedPlayerRef = useRef<null | VideoPlayer>(null);
+  const mountedPlayerRef = useRef<null | VideoPlayerWeb>(null);
 
   /**
    * Audio context is used to mute all but one video when multiple video views are playing from one player simultaneously.
@@ -138,7 +151,7 @@ export const VideoView = forwardRef((props: { player?: VideoPlayer } & VideoView
     const mediaNode = mediaNodeRef.current;
 
     if (audioContext && zeroGainNode && mediaNode) {
-      props.player?.mountAudioNode(audioContext, zeroGainNode, mediaNode);
+      player?.mountAudioNode(audioContext, zeroGainNode, mediaNode);
     } else {
       console.warn(
         "Couldn't mount audio node, this might affect the audio playback when using multiple video views with the same player."
@@ -153,7 +166,7 @@ export const VideoView = forwardRef((props: { player?: VideoPlayer } & VideoView
     const audioContext = audioContextRef.current;
     const mediaNode = mediaNodeRef.current;
     if (audioContext && mediaNode && videoRef.current) {
-      props.player?.unmountAudioNode(videoRef.current, audioContext, mediaNode);
+      player?.unmountAudioNode(videoRef.current, audioContext, mediaNode);
     }
   }
 
@@ -235,27 +248,27 @@ export const VideoView = forwardRef((props: { player?: VideoPlayer } & VideoView
     videoRef.current && mountedPlayerRef.current?.unmountVideoView(videoRef.current);
 
     if (videoRef.current) {
-      props.player?.mountVideoView(videoRef.current);
+      player?.mountVideoView(videoRef.current);
     }
     setupFullscreenListener();
     attachAudioNodes();
 
-    mountedPlayerRef.current = props.player ?? null;
+    mountedPlayerRef.current = player ?? null;
 
-    if (props.player == null) {
+    if (player == null) {
       videoRef.current?.removeAttribute('src');
       videoRef.current?.load();
     }
 
     return () => {
       if (videoRef.current) {
-        props.player?.unmountVideoView(videoRef.current);
+        player?.unmountVideoView(videoRef.current);
       }
       mountedPlayerRef.current = null;
       cleanupFullscreenListener();
       detachAudioNodes();
     };
-  }, [props.player]);
+  }, [player]);
 
   return (
     <video
